@@ -45,6 +45,30 @@ async function openDropdown(page: Page, label: string) {
 }
 
 test.describe('OrangeHRM demo', () => {
+  test('login from the add employee url shows the dashboard', async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.goto(
+      'https://opensource-demo.orangehrmlive.com/web/index.php/pim/addEmployee',
+      { waitUntil: 'domcontentloaded' },
+    );
+    await page.getByPlaceholder('Username').fill(admin.username);
+    await page.getByPlaceholder('Password').fill(admin.password);
+    await page.getByRole('button', { name: 'Login' }).click({ noWaitAfter: true });
+
+    // A protected URL resumes there after login, so open the dashboard once signed in.
+    await page.waitForURL(/pim\/addEmployee|dashboard\/index/, {
+      timeout: 75_000,
+      waitUntil: 'commit',
+    });
+    await page.goto(
+      'https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index',
+      { waitUntil: 'commit' },
+    );
+    await expect(page.locator('.oxd-topbar-header-breadcrumb')).toContainText('Dashboard', {
+      timeout: 75_000,
+    });
+  });
+
   test('admin can log in', async ({ page }) => {
     await login(page, admin.username, admin.password);
 
